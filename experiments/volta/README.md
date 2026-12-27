@@ -24,6 +24,19 @@ The baseline and optimized runs used the local port. These measurements do not c
 
 Credit to astaradanov@gmail.com for the original V100 port. We adapted it to Xolotl-Ada and optimized the small-row EXL3 path with AI assistance.
 
+## Host RAM and expert placement
+
+The host had 256 GiB of RAM installed. Linux reported 251.7 GiB usable. We launched the server with `numactl --interleave=all`, `--gpu-mode peer` and `--ram-reserve-mib 16384`. The 16 GiB setting is a reserve for the system. Xolotl sized the RAM expert pool automatically.
+
+| Setup | Expert weights in host RAM | Experts in RAM per layer | On V100 peers per layer | File-backed experts per layer |
+|---|---:|---:|---:|---:|
+| RTX 4090 + one V100, baseline and optimized | 113.1 GiB | 350 | 34 | 0 |
+| RTX 4090 + two V100s, optimized | 99.0 GiB | 313 | 71 | 0 |
+
+All 384 experts per layer fit across host RAM and GPU memory. The engine assigned zero experts to its disk tier. The RTX 4090 also cached copies of 26 experts per layer. Initial loading and access to external Engram tables can still involve disk I/O. We did not benchmark SSD offload.
+
+After the tests, systemd reported 116.3 GiB of memory use and zero swap for the entire server service with one V100. This was a single observation after restarting the service. We did not measure peak memory during the benchmarks.
+
 ## Reproduction notes
 
 The original runs used local builds based on 6a56648. The published commits reconstruct the tested code. Use 7a967ca for ref70 and b575763 for one70 and two70. Keep a separate copy of this experiments directory or use the results branch for the optimized build. Scripts here have been adapted for portable paths. Weights, the local ablation file and generated responses are excluded.
