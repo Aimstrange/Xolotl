@@ -1,0 +1,43 @@
+0 NVIDIA GeForce RTX 4090
+1 Tesla V100-SXM2-16GB
+166/166 rows 1 relative L1 7.40299e-07
+166/166 rows 4 relative L1 7.56569e-07
+166/166 rows 8 relative L1 7.85972e-07
+163/163 rows 1 relative L1 7.56437e-07
+163/163 rows 4 relative L1 7.64505e-07
+163/163 rows 8 relative L1 7.9942e-07
+164/165 rows 1 relative L1 7.64283e-07
+164/165 rows 4 relative L1 7.63754e-07
+164/165 rows 8 relative L1 8.00921e-07
+164/164 rows 1 relative L1 7.32939e-07
+164/164 rows 4 relative L1 7.4264e-07
+164/164 rows 8 relative L1 7.72632e-07
+11/11 rows 1 relative L1 0
+11/11 rows 4 relative L1 0
+11/11 rows 8 relative L1 0
+42/42 rows 1 relative L1 0
+42/42 rows 4 relative L1 0
+42/42 rows 8 relative L1 0
+163/164 rows 1 relative L1 7.73613e-07
+163/164 rows 4 relative L1 7.89471e-07
+163/164 rows 8 relative L1 7.99353e-07
+163/165 rows 1 relative L1 7.59422e-07
+163/165 rows 4 relative L1 7.61666e-07
+163/165 rows 8 relative L1 7.95175e-07
+42/11 rows 1 relative L1 0
+42/11 rows 4 relative L1 0
+42/11 rows 8 relative L1 0
+166/167 rows 1 relative L1 7.77321e-07
+166/167 rows 4 relative L1 7.72184e-07
+166/167 rows 8 relative L1 7.99874e-07
+39/39 rows 1 relative L1 0
+39/39 rows 4 relative L1 0
+39/39 rows 8 relative L1 0
+165/165 rows 1 relative L1 7.70532e-07
+165/165 rows 4 relative L1 7.65888e-07
+165/165 rows 8 relative L1 7.97287e-07
+167/167 rows 1 relative L1 7.68194e-07
+167/167 rows 4 relative L1 7.53024e-07
+167/167 rows 8 relative L1 7.97847e-07
+39 cases, 0 failed
+PeerExperts mixed 52 rows worst relative L1 7.79797e-07
