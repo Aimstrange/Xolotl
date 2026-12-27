@@ -4,7 +4,9 @@ Linux x86_64, CUDA 12.9, RTX 4090 and V100 SXM2 16 GiB, DeepSeek V4.1 Flash 1214
 
 ## What changes when you add a V100?
 
-On this dual EPYC 7K62 system with 256 GiB RAM, the fastest overall run used the unlocked RTX 4090 alone. With GPU Unlock disabled on the 4090, adding one optimized V100 improved aggregate decode by 4.4% and reduced host weight placement by 13.8 GiB. **The roughly 2x gain compares two kernels on the same pair of GPUs.**
+**The most consistent benefit was freeing host RAM.** One V100 reduced host weight placement from 126.9 to 113.1 GiB in both Unlock modes. Two brought it down to 99.0 GiB in the unlocked run.
+
+On this dual EPYC 7K62 system with 256 GiB RAM, the fastest overall run used the unlocked RTX 4090 alone. With GPU Unlock disabled on the 4090, adding one optimized V100 improved aggregate decode by 4.4%. **The roughly 2x gain compares two kernels on the same pair of GPUs.**
 
 Client streaming decode in tokens/s. Each row covers two rounds of three tasks with 256 generated tokens per request. Task columns average the two rates. Aggregate divides 1,530 tokens by combined decode time, excluding each first token and its latency. Calculations use the rounded client timings in [measurements.jsonl](measurements.jsonl).
 
