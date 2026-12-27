@@ -47,7 +47,16 @@ The host had 256 GiB of RAM installed. Linux reported 251.7 GiB usable. We launc
 
 All 384 experts per layer fit across host RAM and GPU memory. The engine assigned zero experts to its disk tier. The RTX 4090 also cached copies of 26 experts per layer. Initial loading and access to external Engram tables can still involve disk I/O. We did not benchmark SSD offload.
 
-After the tests, systemd reported 116.3 GiB of memory use and zero swap for the entire server service with one V100. This was a single observation after restarting the service. We did not measure peak memory during the benchmarks.
+### RTX 4090 alone
+
+| GPU Unlock | Prose | Copy | Python | Aggregate (tok/s) | Host weights (GiB) | Peak service RAM (GiB) |
+|---|---:|---:|---:|---:|---:|---:|
+| Off | 57.00 | 93.42 | 63.69 | 68.07 | 126.9 | 130.17 |
+| On | 61.14 | 117.66 | 69.78 | 76.52 | 126.9 | 128.79 |
+
+With GPU Unlock off, the optimized V100 peer reduced peak service RAM from 130.17 to 115.67 GiB, saving **14.50 GiB**. Peaks come from systemd’s `MEMORY_PEAK` for the whole server unit, including startup. Other applications and the OS need additional headroom. Each peak comes from a single service run.
+
+The journal recorded 139,766,808,576 bytes for off-solo, 138,288,435,200 for on-solo, 124,197,101,568 for off-peer and 124,226,453,504 for off-baseline. Divide by 2^30 for GiB. Both solo runs placed 10.5 GiB of weights on the 4090.
 
 ## Reproduction notes
 
