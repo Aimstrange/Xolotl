@@ -1,6 +1,10 @@
 # DeepSeek V4.1 on Ada with Volta decode peers
 
-Linux x86_64, CUDA 12.9, RTX 4090 and V100 SXM2 16 GiB, DeepSeek V4.1 Flash 1214 XQ EXL3 with a local ablation, 524288 context limit, FP8 KV, spec 4, route-prior 0.7 (lossy), temperature 0. **V100 HBM was set to 999 MHz on both cards for these tests.** We did not continuously log clocks during the runs. Two 256-token completions per task, 61 to 2528 prompt tokens. Client streaming decode rates in tokens/s, arithmetic mean per task.
+Linux x86_64, CUDA 12.9, RTX 4090 and V100 SXM2 16 GiB, DeepSeek V4.1 Flash 1214 XQ EXL3 with a local ablation, 524288 context limit, FP8 KV, spec 4, route-prior 0.7 (lossy), temperature 0. **V100 HBM was set to 999 MHz on both cards for these tests.** We did not continuously log clocks during the runs.
+
+**GPU Unlock was enabled on the RTX 4090 for every baseline and optimized run.** It targets full-rate Tensor Core operations with FP32 accumulation. We did not benchmark a stock RTX 4090, so the effect of GPU Unlock on these results is unknown.
+
+Two 256-token completions per task, 61 to 2528 prompt tokens. Client streaming decode rates in tokens/s, arithmetic mean per task.
 
 | Task | Local SM70 fallback | Optimized SM70 | Optimized with two V100 peers |
 |---|---:|---:|---:|
