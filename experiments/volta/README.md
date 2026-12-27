@@ -2,23 +2,33 @@
 
 Linux x86_64, CUDA 12.9, RTX 4090 and V100 SXM2 16 GiB, DeepSeek V4.1 Flash 1214 XQ EXL3 with a local ablation, 524288 context limit, FP8 KV, spec 4, route-prior 0.7 (lossy), temperature 0. **V100 HBM was set to 999 MHz on both cards for these tests.** We did not continuously log clocks during the runs.
 
-**GPU Unlock was enabled on the RTX 4090 for every baseline and optimized run.** It targets full-rate Tensor Core operations with FP32 accumulation. We did not benchmark a stock RTX 4090, so the effect of GPU Unlock on these results is unknown.
+## What changes when you add a V100?
 
-Two 256-token completions per task, 61 to 2528 prompt tokens. Client streaming decode rates in tokens/s, arithmetic mean per task.
+On this dual EPYC 7K62 system with 256 GiB RAM, the fastest overall run used the unlocked RTX 4090 alone. With GPU Unlock disabled on the 4090, adding one optimized V100 improved aggregate decode by 4.4% and reduced host weight placement by 13.8 GiB. **The roughly 2x gain compares two kernels on the same pair of GPUs.**
 
-| Task | Local SM70 fallback | Optimized SM70 | Optimized with two V100 peers |
-|---|---:|---:|---:|
-| Prose | 36.47 | 53.44 | 49.83 |
-| Copy code | 34.29 | 95.44 | 74.84 |
-| Generate repetitive Python code | 31.71 | 75.78 | 63.73 |
+Client streaming decode in tokens/s. Each row covers two rounds of three tasks with 256 generated tokens per request. Task columns average the two rates. Aggregate divides 1,530 tokens by combined decode time, excluding each first token and its latency. Calculations use the rounded client timings in [measurements.jsonl](measurements.jsonl).
 
-The baseline and optimized runs used the local port. These measurements do not compare against stock Xolotl or an RTX 3060. Speculative acceptance varies. Copy outputs matched, free-form outputs differed. No full-context or model-quality evaluation.
+| 4090 Unlock | V100 peer | Prose | Copy | Python | Aggregate | Host weights (GiB) | Run |
+|---|---|---:|---:|---:|---:|---:|---|
+| Off | None | 57.00 | 93.42 | 63.69 | 68.07 | 126.9 | [off-solo](off-solo.txt) |
+| Off | FP32 fallback | 37.14 | 34.75 | 31.98 | 34.49 | 113.1 | [off-baseline](off-baseline.txt) |
+| Off | Optimized | 62.00 | 92.44 | 65.75 | 71.06 | 113.1 | [off-peer](off-peer.txt) |
+| On | None | 61.14 | 117.66 | 69.78 | 76.52 | 126.9 | [on-solo](on-solo.txt) |
+| On | FP32 fallback | 36.47 | 34.28 | 31.70 | 34.03 | 113.1 | [ref70](ref70.txt) |
+| On | Optimized | 53.44 | 95.44 | 75.78 | 70.09 | 113.1 | [one70](one70.txt) |
+| On | Two optimized | 49.83 | 74.84 | 63.73 | 60.15 | 99.0 | [two70](two70.txt) |
+
+With Unlock enabled, the 4090 alone led by 9.2% overall, especially on copying. The optimized pair still led on repetitive Python generation. With Unlock off, solo and optimized pair reached 65.61 vs 70.10 in round one and 70.72 vs 72.05 in round two. Treat that small lead cautiously. The unlocked peer runs came from an earlier session. We verified the module was absent after reboot for the three Off runs. V100 HBM remained at the same 999 MHz setting.
+
+If the weights fit comfortably in host RAM, benchmark the 4090 alone first. A V100 may be most useful when saving 13.8 GiB would keep experts off SSD. We did not constrain RAM, vary memory channels or measure a system spilling experts to SSD. In peer mode the 4090 still holds KV. A second V100 saved another 14.1 GiB but reduced throughput in the unlocked test.
+
+Prompt lengths were 61, 2477 and 2528 tokens with zero cached prompt tokens. Copy outputs matched across all 14 requests. Free-form outputs and speculative acceptance varied. These are short decode benchmarks on local builds. No comparison to an RTX 3060, full-context test or quality evaluation.
 
 **Passed** — 39 cross-GPU numerical checks and a mixed 52-row peer test. Worst relative L1 in the mixed test was 7.8e-7.
 
 **Failed** — One immediate restart after the two-peer run failed to create a CUDA copy stream. A retry succeeded. Cause unknown.
 
-**Not run** — Windows, other GPU pairings, other models, and full-context workloads. These are exploratory local results.
+**Not run** — Windows, two V100s with Unlock disabled, other GPU pairings, other models, and full-context workloads. These are exploratory local results.
 
 [Engine changes](https://github.com/Aimstrange/Xolotl/compare/6a56648...b575763)
 
@@ -39,7 +49,7 @@ After the tests, systemd reported 116.3 GiB of memory use and zero swap for the 
 
 ## Reproduction notes
 
-The original runs used local builds based on 6a56648. The published commits reconstruct the tested code. Use 7a967ca for ref70 and b575763 for one70 and two70. Keep a separate copy of this experiments directory or use the results branch for the optimized build. Scripts here have been adapted for portable paths. Weights, the local ablation file and generated responses are excluded.
+All runs used local builds based on 6a56648. The published commits reconstruct the tested code. Use 7a967ca for ref70 and b575763 for one70 and two70. Keep a separate copy of this experiments directory or use the results branch for the optimized build. Scripts here have been adapted for portable paths. Weights, the local ablation file and generated responses are excluded.
 
 Set CUDA_HOME to the CUDA 12.9 toolkit and use a compatible host compiler. From the repository root, build each revision in a fresh build directory.
 
@@ -55,7 +65,7 @@ export CUDA_DEVICE_ORDER=PCI_BUS_ID
 numactl --interleave=all src/ada/bin/xolotl-ada serve "$MODEL" --host 127.0.0.1 --port 8150 --web-host 127.0.0.1 --web-port 8151 --alias deepseek-v4.1-flash-1214 --gpu "$GPUS" --gpu-mode peer --max-context 524288 --ram-reserve-mib 16384 --kv fp8 --spec 4 --vision dynamic --route-prior 0.7 --ablate "$ABLATION"
 ```
 
-Run the client once per configuration from a writable output directory. Set TESTS to the absolute path of this directory and MODE to ref70, one70 or two70.
+Run the client once per configuration from a writable output directory. Set TESTS to the absolute path of this directory and MODE to the run label in the table. For solo runs use the optimized build with `--gpu 0` and omit `--gpu-mode peer`. Use the fallback build for off-baseline and ref70. GPU Unlock is a host setting independent of the server flags.
 
 ```bash
 python3 "$TESTS/bench.py" 8150 "$MODE" > "$MODE.jsonl"

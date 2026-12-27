@@ -1,0 +1,6 @@
+[server] s1 done  pp=61/0c 1.5s  tg=256 54.8t/s acc=62% dl=1.7  ttft=1.6s  end=length  hit=98.4%  pcie=4.6%  time=gpu 62%,cpu 13%,other 25%
+[server] s1 done  pp=2477/0c 3.3s 751t/s  tg=256 95.8t/s acc=100% dl=3.9  ttft=3.4s  end=length  hit=96.8%  pcie=5.4%  time=gpu 58%,cpu 22%,other 20%
+[server] s1 done  pp=2528/0c 3.2s 781t/s  tg=256 59.3t/s acc=78% dl=2.3  ttft=3.3s  end=length  hit=96.2%  pcie=7.1%  time=gpu 59%,cpu 22%,other 19%
+[server] s1 done  pp=61/0c 1.4s  tg=256 59.6t/s acc=70% dl=1.7  ttft=1.5s  end=length  hit=98.8%  pcie=5.2%  time=gpu 71%,cpu 10%,other 19%
+[server] s1 done  pp=2477/0c 3.1s 796t/s  tg=256 91.8t/s acc=100% dl=3.9  ttft=3.2s  end=length  hit=97.1%  pcie=5.9%  time=gpu 56%,cpu 19%,other 24%
+[server] s1 done  pp=2528/0c 3.5s 719t/s  tg=256 68.6t/s acc=90% dl=2.9  ttft=3.6s  end=length  hit=94.5%  pcie=6.6%  time=gpu 52%,cpu 29%,other 19%
