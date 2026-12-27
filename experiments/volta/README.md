@@ -47,16 +47,20 @@ The host had 256 GiB of RAM installed. Linux reported 251.7 GiB usable. We launc
 
 All 384 experts per layer fit across host RAM and GPU memory. The engine assigned zero experts to its disk tier. The RTX 4090 also cached copies of 26 experts per layer. Initial loading and access to external Engram tables can still involve disk I/O. We did not benchmark SSD offload.
 
-### RTX 4090 alone
+### RTX 4090 alone vs. RTX 4090 with one optimized V100
 
-| GPU Unlock | Prose | Copy | Python | Aggregate (tok/s) | Host weights (GiB) | Peak service RAM (GiB) |
-|---|---:|---:|---:|---:|---:|---:|
-| Off | 57.00 | 93.42 | 63.69 | 68.07 | 126.9 | 130.17 |
-| On | 61.14 | 117.66 | 69.78 | 76.52 | 126.9 | 128.79 |
+| Metric | 4090 (Unlock off) | Pair (off) | 4090 (Unlock on) | Pair (on) |
+|---|---:|---:|---:|---:|
+| Prose (tok/s) | 57.00 | 62.00 | 61.14 | 53.44 |
+| Copy (tok/s) | 93.42 | 92.44 | 117.66 | 95.44 |
+| Python generation (tok/s) | 63.69 | 65.75 | 69.78 | 75.78 |
+| Aggregate (tok/s) | 68.07 | 71.06 | 76.52 | 70.09 |
+| Weights in host RAM (GiB) | 126.9 | 113.1 | 126.9 | 113.1 |
+| Peak service RAM (GiB) | 130.17 | 115.67 | 128.79 | 116.41 |
 
-With GPU Unlock off, the optimized V100 peer reduced peak service RAM from 130.17 to 115.67 GiB, saving **14.50 GiB**. Peaks come from systemd’s `MEMORY_PEAK` for the whole server unit, including startup. Other applications and the OS need additional headroom. Each peak comes from a single service run.
+The V100 reduced peak service RAM by **14.50 GiB with Unlock off** and **12.38 GiB with Unlock on**. Peaks come from systemd’s `MEMORY_PEAK` for the whole server unit, including startup. Other applications and the OS need additional headroom. Each peak comes from a single service run.
 
-The journal recorded 139,766,808,576 bytes for off-solo, 138,288,435,200 for on-solo, 124,197,101,568 for off-peer and 124,226,453,504 for off-baseline. Divide by 2^30 for GiB. Both solo runs placed 10.5 GiB of weights on the 4090.
+The journal recorded 139,766,808,576 bytes for off-solo, 138,288,435,200 for on-solo, 124,197,101,568 for off-peer, 124,990,578,688 for one70 and 124,226,453,504 for off-baseline. Divide by 2^30 for GiB. Both solo runs placed 10.5 GiB of weights on the 4090.
 
 ## Reproduction notes
 
