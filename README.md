@@ -1,3 +1,5 @@
+> **Experimental branch** — [RTX 3090 main GPU + Tesla V100 for DeepSeek V4.1 Flash 1214. Build instructions and reported results](AMPERE-1214.md)
+
 <p align="center"><img src="docs/brand/assets/readme-header-1200.png" alt="Xolotl - frontier MoE models on one gaming PC" width="100%"></p>
 
 <h1 align="center">Xolotl</h1>
