@@ -61,8 +61,8 @@ endif()
 # BEFORE the targets that compile these files are defined.
 set(XOLOTL_PEER_ARCH_FLAGS "")
 if(PEER_VOLTA)
-  if(NOT XOLOTL_CUDA_CC EQUAL 89 OR CMAKE_CUDA_COMPILER_VERSION VERSION_GREATER_EQUAL 13)
-    message(FATAL_ERROR "PEER_VOLTA requires an Ada main card and CUDA 12.9")
+  if(NOT XOLOTL_CUDA_CC MATCHES "^(86|89)$" OR CMAKE_CUDA_COMPILER_VERSION VERSION_GREATER_EQUAL 13)
+    message(FATAL_ERROR "PEER_VOLTA requires an Ampere SM86 or Ada main card and CUDA 12.9")
   endif()
   add_compile_definitions(XOLOTL_PEER_VOLTA=1)
   set_property(SOURCE src/core/device.cu src/core/region_copy.cu

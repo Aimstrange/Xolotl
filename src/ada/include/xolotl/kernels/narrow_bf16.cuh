@@ -8,6 +8,7 @@
 #pragma once
 
 #include <cuda_runtime.h>
+#include <cuda_fp8.h>
 
 #if defined(__CUDACC_VER_MAJOR__) && \
     (__CUDACC_VER_MAJOR__ > 13 || (__CUDACC_VER_MAJOR__ == 13 && __CUDACC_VER_MINOR__ >= 2)) && \
@@ -39,7 +40,12 @@ __device__ __forceinline__ unsigned f16x2_bf16x2(unsigned f) {
 __device__ __forceinline__ unsigned e4m3x2_bf16x2_via_f16(unsigned x) {
     unsigned f;
     const unsigned short v = (unsigned short) x;
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ == 860
+    auto halfs = __nv_cvt_fp8x2_to_halfraw2(v, __NV_E4M3);
+    f = halfs.x | (unsigned(halfs.y) << 16);
+#else
     asm("cvt.rn.f16x2.e4m3x2 %0, %1;" : "=r"(f) : "h"(v));
+#endif
     return f16x2_bf16x2(f);
 }
 

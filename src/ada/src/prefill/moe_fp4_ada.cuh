@@ -36,10 +36,16 @@ __device__ __forceinline__ uint32_t e2m1_f16_bits(uint32_t q) {
 }
 
 __device__ __forceinline__ uint32_t ue4m3_f16x2(uint32_t x) {
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ == 860
+    const unsigned u = x & 127u;
+    if (u == 127u) return 0;
+    return __nv_cvt_fp8_to_halfraw((__nv_fp8_storage_t)u, __NV_E4M3).x * 0x10001u;
+#else
     uint32_t d;
     asm("{ .reg .b32 r, z; .reg .b16 t; prmt.b32 r, %1, 0, 0x4400; cvt.u16.u32 t, r; cvt.rn.f16x2.e4m3x2 %0, t;"
         " and.b32 %0, %0, 0x7FFF7FFF; mov.b32 z, 0; max.f16x2 %0, %0, z; }" : "=r"(d) : "r"(x));
     return d;
+#endif
 }
 
 __device__ __forceinline__ uint32_t hmul2_u(uint32_t a, uint32_t b) {

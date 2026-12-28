@@ -1,3 +1,4 @@
+#include "../kernels/cuda/mx_mma.cuh"
 // src/prefill/fp8_gemm.cu - see include/xolotl/prefill/fp8_gemm.hpp.
 // Adapted from Infernix (Ian Ranson and contributors), Apache-2.0: see THIRD_PARTY_LICENSES.
 // The product follows Infernix's fp8_a8_tma_mma_kernel (src/ops/linear/fp8/fp8_a8_tma_mma.cuh, fp8_a8_mma_common.cuh,
@@ -364,10 +365,17 @@ struct AdaArgs {
 
 __device__ __forceinline__ void mma_e4m3(float& c0, float& c1, float& c2, float& c3, unsigned a0, unsigned a1, unsigned a2,
                                          unsigned a3, unsigned b0, unsigned b1) {
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ == 860
+    float c[4] = {c0,c1,c2,c3};
+    const unsigned a[4] = {a0,a1,a2,a3};
+    ::xolotl::kernels::mxmma::mma_e4m3_f32(c,a,b0,b1);
+    c0=c[0]; c1=c[1]; c2=c[2]; c3=c[3];
+#else
     asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 "
                  "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};\n"
                  : "+f"(c0), "+f"(c1), "+f"(c2), "+f"(c3)
                  : "r"(a0), "r"(a1), "r"(a2), "r"(a3), "r"(b0), "r"(b1));
+#endif
 }
 __device__ __forceinline__ void cp16z(void* dst, const void* src, int n) {
     asm volatile("cp.async.cg.shared.global [%0], [%1], 16, %2;" ::"r"(su(dst)), "l"(src), "r"(n) : "memory");

@@ -49,7 +49,7 @@ void ck(const char* what) {
 
 size_t scale_off(int64_t rows, int64_t cols) { return ((size_t) rows * (size_t) cols + 15) & ~(size_t) 15; }
 
-#if XOLOTL_CUDA_CC >= 89
+#if XOLOTL_CUDA_CC >= 86
 __device__ __forceinline__ unsigned smem_addr(const void* p) { return (unsigned) __cvta_generic_to_shared(p); }
 __device__ __forceinline__ void ldsm4(unsigned& r0, unsigned& r1, unsigned& r2, unsigned& r3, unsigned addr) {
     asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3}, [%4];\n"
@@ -472,7 +472,7 @@ __global__ __launch_bounds__(kThreads, 1) void gemm_kernel(const GemmArgs a) {
                     for (int mt = 0; mt < 4; ++mt) {
                         float d[4] = {};
 #if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800
-                        if constexpr (W4) kernels::mxmma::mma_e4m3_f32(d, af[mt], b0, b1);
+                        if constexpr (W4 || XOLOTL_CUDA_CC == 86) kernels::mxmma::mma_e4m3_f32(d, af[mt], b0, b1);
                         else kernels::mma_e4m3(d, af[mt], b0, b1);
 #endif
                         acc[mt][r][0] = fmaf(d[0], fa0[mt] * fb0, acc[mt][r][0]);
@@ -808,6 +808,6 @@ void run(const Product& p, void* stream) {
     xolotl::log::error("xolotl", "prefill mxfp8 requires sm_120+ block-scaled MMA");
     std::exit(1);
 }
-#endif  // XOLOTL_CUDA_CC >= 89
+#endif  // XOLOTL_CUDA_CC >= 86
 
 }  // namespace xolotl::prefill::mxfp8
